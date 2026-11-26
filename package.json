@@ -1,0 +1,43 @@
+{
+  "name": "sigcat-notificaciones",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx server.ts",
+    "build": "prisma generate && next build",
+    "start": "cross-env NODE_ENV=production tsx server.ts",
+    "db:push": "prisma db push",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "next": "14.2.35",
+    "node-cron": "3.0.3",
+    "nodemailer": "6.9.16",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "socket.io": "4.8.1",
+    "socket.io-client": "4.8.1",
+    "tsx": "4.19.2",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "@types/node-cron": "3.0.11",
+    "@types/nodemailer": "6.4.17",
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7",
+    "cross-env": "7.0.3",
+    "prisma": "6.19.3",
+    "typescript": "5.7.2",
+    "vitest": "2.1.9"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "prisma@6.19.3": true,
+    "esbuild@0.23.1": true,
+    "esbuild@0.21.5": true
+  }
+}

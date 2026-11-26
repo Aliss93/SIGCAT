@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ====================================================================
+//  MÓDULO DE SUCURSALES
+// ====================================================================
+
+enum EstadoSucursal {
+  ACTIVA
+  INACTIVA
+}
+
+model Sucursal {
+  id            Int               @id @default(autoincrement())
+  nombre        String            @unique
+  direccion     String
+  ciudad        String
+  telefono      String
+  horaApertura  String            // horario general, formato "HH:MM"
+  horaCierre    String            // horario general, formato "HH:MM"
+  estado        EstadoSucursal    @default(ACTIVA)
+  creadaEn      DateTime          @default(now())
+  actualizadaEn DateTime          @updatedAt
+  horarios      HorarioSucursal[]
+
+  @@map("sucursales")
+}
+
+model HorarioSucursal {
+  id          Int      @id @default(autoincrement())
+  sucursalId  Int
+  diaSemana   Int
+  sinAtencion Boolean  @default(false)
+  apertura    String?
+  cierre      String?
+  sucursal    Sucursal @relation(fields: [sucursalId], references: [id], onDelete: Cascade)
+
+  @@unique([sucursalId, diaSemana])
+  @@map("horarios_sucursal")
+}
+
+// ====================================================================
+//  MÓDULO DE NOTIFICACIONES
+// ====================================================================
+
+enum TipoNotificacion {
+  CONFIRMACION
+  RECORDATORIO
+  NUEVA_RESERVA
+  RESERVA_CANCELADA
+  RESERVA_REPROGRAMADA
+}
+
+enum EstadoCorreo {
+  NO_APLICA
+  PENDIENTE
+  ENVIADO
+  FALLIDO
+}
+
+model Notificacion {
+  id             Int              @id @default(autoincrement())
+  destinatarioId Int
+  tipo           TipoNotificacion
+  titulo         String
+  mensaje        String
+  reservaId      Int?
+  clave          String           @unique
+  leida          Boolean          @default(false)
+  leidaEn        DateTime?
+  estadoCorreo   EstadoCorreo     @default(NO_APLICA)
+  intentosCorreo Int              @default(0)
+  ultimoError    String?
+  creadaEn       DateTime         @default(now())
+
+  @@index([destinatarioId, leida])
+  @@index([estadoCorreo])
+  @@map("notificaciones")
+}
+
+model ConfiguracionNotificaciones {
+  id                Int      @id
+  anticipacionHoras Float    @default(2)
+  actualizadaEn     DateTime @updatedAt
+
+  @@map("configuracion_notificaciones")
+}
+
+// ====================================================================
+//  USUARIOS Y RESERVAS (SOPORTE DE SESIÓN Y EVENTOS)
+// ====================================================================
+
+enum RolUsuario {
+  ADMINISTRADOR
+  BARBERO
+  CLIENTE
+}
+
+enum EstadoReserva {
+  CONFIRMADA
+  CANCELADA
+  REPROGRAMADA
+  ATENDIDA
+  NO_ASISTIO
+}
+
+model Usuario {
+  id       Int        @id @default(autoincrement())
+  nombre   String
+  email    String?    @unique
+  telefono String?
+  rol      RolUsuario
+
+  reservasComoCliente Reserva[] @relation("ReservaCliente")
+  reservasComoBarbero Reserva[] @relation("ReservaBarbero")
+
+  @@map("usuarios")
+}
+
+model Reserva {
+  id        Int           @id @default(autoincrement())
+  clienteId Int
+  barberoId Int
+  servicio  String
+  sucursal  String
+  inicio    DateTime
+  creadaEn  DateTime      @default(now())
+  estado    EstadoReserva @default(CONFIRMADA)
+
+  cliente Usuario @relation("ReservaCliente", fields: [clienteId], references: [id])
+  barbero Usuario @relation("ReservaBarbero", fields: [barberoId], references: [id])
+
+  @@index([estado, inicio])
+  @@map("reservas")
+}
